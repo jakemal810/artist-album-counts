@@ -28,6 +28,9 @@ jobs:
           touch site/.nojekyll
           # One commit with no history, so old weeks don't pile up.
           (cd site && git init -q -b site && git add -A && git commit -qm "$(cat status.json | tr -d '\n')" && git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" site)
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" # a push from here doesn't start one by itself
+          # GitHub usually starts putting it online by itself. Asking twice makes one of the two fail, so only ask if it hasn't.
+          sleep 45; new=$(git -C site rev-parse HEAD)
+          n=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds" --jq "[.[] | select(.commit == \"$new\")] | length")
+          [ "$n" != 0 ] || gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
           # This also keeps GitHub from turning the schedule off after 60 days without a change.
           git add status.json; git diff --cached --quiet || { git commit -qm "Updated"; git push -q; }
