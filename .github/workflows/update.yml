@@ -1,0 +1,33 @@
+name: Update
+on:
+  schedule: [{cron: '17 9 * * 4'}] # Thursdays: the export comes out on Wednesdays and Saturdays
+  workflow_dispatch:
+permissions: {contents: write, pages: write}
+concurrency: update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 build.py site
+      - name: Stop if a lot went missing
+        run: |
+          python3 - <<'PY'
+          import json
+          new, old = json.load(open('site/status.json')), json.load(open('status.json'))
+          for k in ('artists', 'with albums', 'albums'):
+              if new[k] < old[k] * .97: raise SystemExit(f'{k}: {old[k]} before, {new[k]} now. Nothing was changed.')
+          PY
+      - name: Put it online
+        env: {TOKEN: '${{ github.token }}', GH_TOKEN: '${{ github.token }}'}
+        run: |
+          cp site/status.json status.json
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          touch site/.nojekyll
+          # One commit with no history, so old weeks don't pile up.
+          (cd site && git init -q -b site && git add -A && git commit -qm "$(cat status.json | tr -d '\n')" && git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" site)
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" # a push from here doesn't start one by itself
+          # This also keeps GitHub from turning the schedule off after 60 days without a change.
+          git add status.json; git diff --cached --quiet || { git commit -qm "Updated"; git push -q; }
