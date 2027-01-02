@@ -5,6 +5,8 @@
     python3 build.py OUT --from FOLDER       uses artist.tar.xz and release-group.tar.xz from a folder
 
 A studio album is a release group that is a plain album, with a release date, and not only bootlegs, promos or cancelled ones.
+An artist's own soundtracks count too, like Purple Rain and Help!, and stray entries nobody else knows are left out: see `choose`.
+What no rule can tell is in exceptions.json.
 """
 import collections, hashlib, json, os, re, subprocess, sys, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request
 
@@ -15,6 +17,7 @@ FILES = 8192  # an artist is in a/<number % FILES>.json
 MANY = 150    # with more albums than this, an artist has a file to themselves: b/<number>.json
 LINK = re.compile(r'apple\.com/(?:.*?/)?artist/(?:[^/]+/)?(?:id)?(\d+)')
 UNOFFICIAL = {'Bootleg', 'Promotion', 'Cancelled'}
+PAGES = {'wikidata', 'wikipedia', 'allmusic'}  # where an album that really came out nearly always has a page
 
 
 def fetch(url, tries=8):
@@ -53,7 +56,7 @@ def lines(name, folder, stamp):
 
 def unofficial():
     """Release groups that only exist as bootlegs, promos or cancelled ones. The export doesn't say, so this asks the search."""
-    base = 'primarytype:album AND -secondarytype:* AND (status:bootleg OR status:promotion OR status:cancelled) AND -status:official'
+    base = 'AND (status:bootleg OR status:promotion OR status:cancelled) AND -status:official'
 
     def ask(q, offset):
         url = f'{API}?query={urllib.parse.quote(q)}&limit=100&offset={offset}&fmt=json'
@@ -65,13 +68,14 @@ def unofficial():
             except (urllib.error.URLError, TimeoutError, ConnectionError): pass
         raise SystemExit('MusicBrainz stayed busy')
     out, year = set(), time.gmtime().tm_year
-    spans = [('1000', '1969')] + [(str(y), str(y)) for y in range(1970, year + 1)]
+    # Plain albums, then soundtracks. Both in one question finds nothing at all.
+    spans = [(kind, lo, hi) for kind in ('-secondarytype:*', 'secondarytype:soundtrack') for lo, hi in [('1000', '1969')] + [(str(y), str(y)) for y in range(1970, year + 1)]]
     while spans:
-        lo, hi = spans.pop(0)
-        q = f'{base} AND firstreleasedate:' + (lo if lo == hi else f'[{lo} TO {hi}]')
+        kind, lo, hi = spans.pop(0)
+        q = f'primarytype:album AND {kind} {base} AND firstreleasedate:' + (lo if lo == hi else f'[{lo} TO {hi}]')
         d = ask(q, 0); found = d['release-groups']
         if d['count'] > 500 and len(lo) == 4 and lo == hi:  # the search stops at 500 results
-            spans = [(f'{lo}-{m:02}', f'{lo}-{m:02}-31') for m in range(1, 13)] + spans
+            spans = [(kind, f'{lo}-{m:02}', f'{lo}-{m:02}-31') for m in range(1, 13)] + spans
         while len(found) < min(d['count'], 500):
             more = ask(q, len(found))['release-groups']
             if not more: break
@@ -113,15 +117,46 @@ def place(name):
     return h % FILES
 
 
-def albums(rows, skip):
-    out, name = collections.defaultdict(list), {}
+def albums(rows, skip, fixes):
+    """Each artist's studio albums. `fixes` is exceptions.json."""
+    (plain, film, more), name = (collections.defaultdict(list) for _ in range(3)), {}
+    wanted = {x['id'] for f in fixes.values() for x in f.get('add', [])}
     for row in rows:
         if b'"Album"' not in row: continue
         g = json.loads(row)
-        if g.get('primary-type') != 'Album' or g.get('secondary-types') or not g.get('first-release-date') or g['id'] in skip: continue
+        kinds = g.get('secondary-types') or []
+        if g.get('primary-type') != 'Album' or not g.get('first-release-date') or g['id'] in skip: continue
+        if kinds not in ([], ['Soundtrack']) and g['id'] not in wanted: continue
         by = [(c['artist']['id'], c['artist']['name']) for c in g.get('artist-credit') or []]
-        for i, n in dict(by).items(): out[i].append((g['id'], g['title'], g['first-release-date'], g.get('disambiguation') or '', by)); name[i] = n
+        links = {r.get('type') for r in g.get('relations') or [] if r.get('target-type') == 'url'}
+        known = 2 if links & PAGES else 1 if links else 0
+        x = (g['id'], g['title'], g['first-release-date'], g.get('disambiguation') or '', by, known)
+        for i, n in dict(by).items():
+            name[i] = n
+            (plain if not kinds else film if kinds == ['Soundtrack'] else more)[i].append(x)
+    out = {}
+    for i in sorted({*plain, *film, *more}):
+        fix = fixes.get(i, {})
+        add, gone = ({x['id'] for x in fix.get(k, [])} for k in ('add', 'remove'))
+        every = plain.get(i, []) + film.get(i, []) + more.get(i, [])
+        list_ = [x for x in choose(i, plain.get(i, []), film.get(i, [])) if x[0] not in gone and x[0] not in add] + [x for x in every if x[0] in add]
+        if list_: out[i] = [x[:5] for x in list_]
     return out, name
+
+
+def choose(artist, plain, film, year=time.gmtime().tm_year):
+    """The studio albums among an artist's plain albums and soundtracks.
+
+    Soundtracks count when they're the artist's own: made alone, or with the same people as one of their plain albums (Prince and the Revolution), and
+    with a page somewhere. Someone with more of them than plain albums writes for films, and there they'd drown the rest.
+    Plain albums with no page anywhere, not even on Discogs, are left out when nearly all of the artist's others have a good one, unless they're too new to.
+    With fewer than four in five that says little: half of Ella Fitzgerald's real albums have none."""
+    made = {frozenset(a for a, _ in x[4]) for x in plain} | {frozenset([artist])}
+    own = [x for x in film if x[5] == 2 and frozenset(a for a, _ in x[4]) in made]
+    if len(own) > len(plain): own = []
+    if len(plain) >= 4 and sum(x[5] == 2 for x in plain) * 5 >= len(plain) * 4:
+        plain = [x for x in plain if x[5] or x[2] >= str(year - 2)]
+    return plain + own
 
 
 def write(folder, people, name, made, called, skip, stamp):
@@ -169,10 +204,11 @@ def main():
     stamp = open(f'{folder}/LATEST').read().strip() if folder else fetch(DATA + 'LATEST').decode().strip()
     known = sys.argv[sys.argv.index('--unofficial') + 1] if '--unofficial' in sys.argv else None
     skip = set(json.load(open(known))) if known else unofficial()
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exceptions.json')) as f: fixes = json.load(f)['artists']
     print(len(skip), 'albums that never came out officially', flush=True)
     people, name, shared = artists(lines('artist', folder, stamp))
     print(len(people), 'artists on Apple Music;', shared, 'numbers shared by several left out', flush=True)
-    made, called = albums(lines('release-group', folder, stamp), skip)
+    made, called = albums(lines('release-group', folder, stamp), skip, fixes)
     print(write(out, people, name, made, called, skip, stamp))
 
 

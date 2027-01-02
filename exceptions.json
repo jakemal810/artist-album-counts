@@ -1,0 +1,206 @@
+{
+ "about": "What build.py can't tell by itself. By the artist's MusicBrainz ID: release groups to leave out of their list, and ones to put on it. Names and titles are only here to read.",
+ "artists": {
+  "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d": {
+   "name": "The Beatles",
+   "remove": [
+    {
+     "id": "653895d1-b592-3758-8bb1-8b9ba2bd6cb0",
+     "title": "Introducing… The Beatles"
+    },
+    {
+     "id": "c2c696fc-6beb-3dfb-bb15-7bb021ebeb5d",
+     "title": "Meet The Beatles!"
+    },
+    {
+     "id": "31770e0a-e537-376d-a7c0-48e507f3105e",
+     "title": "Twist and Shout"
+    },
+    {
+     "id": "387bc6cc-ac60-365f-819b-fbc78c486065",
+     "title": "The Beatles’ Second Album"
+    },
+    {
+     "id": "d0c93a59-fc4d-3d76-ac38-9c1d11071802",
+     "title": "The Beatles’ Long Tall Sally"
+    },
+    {
+     "id": "451e7aa4-a782-3979-9aa0-98c03a246fe9",
+     "title": "Something New"
+    },
+    {
+     "id": "2d111aea-50f8-33cc-ab63-780bc57068c0",
+     "title": "Beatles ’65"
+    },
+    {
+     "id": "3d402374-9538-3c09-8566-2850fa3fce3f",
+     "title": "Beatles VI"
+    },
+    {
+     "id": "0a4d1024-3463-3c74-8500-ea011bd5d523",
+     "title": "Yesterday and Today"
+    }
+   ]
+  },
+  "5441c29d-3602-4898-b1a1-b77fa23b8e50": {
+   "name": "David Bowie",
+   "remove": [
+    {
+     "id": "33f316fc-2c26-330f-b542-8ba9c48f8022",
+     "title": "Christiane F.: Wir Kinder vom Bahnhof Zoo"
+    },
+    {
+     "id": "96c14aa4-c378-33d5-99f9-3cade6f1ecb3",
+     "title": "Love You Till Tuesday"
+    },
+    {
+     "id": "0d5f2177-0594-4cd7-86ef-55e87014ee3f",
+     "title": "Moonage Daydream: A Film by Brett Morgen"
+    },
+    {
+     "id": "002ea22f-70c6-3bba-830e-4e0af067993c",
+     "title": "David Bowie Narrates Prokofiev’s Peter and the Wolf"
+    }
+   ]
+  },
+  "2944824d-4c26-476f-a981-be849081942f": {
+   "name": "Nina Simone",
+   "add": [
+    {
+     "id": "aab7bc21-2ab0-359b-bbfd-aa0cbb52fb0d",
+     "title": "Nina’s Back"
+    }
+   ]
+  },
+  "bd13909f-1c29-4c27-a874-d4aaf27c5b1a": {
+   "name": "Fleetwood Mac",
+   "remove": [
+    {
+     "id": "51c70552-4906-3b27-b3f4-f64e764551d0",
+     "title": "The Biggest Thing Since Colossus"
+    }
+   ]
+  },
+  "381086ea-f511-4aba-bdf9-71c753dc5077": {
+   "name": "Kendrick Lamar",
+   "remove": [
+    {
+     "id": "4e317e28-e6b2-46d7-81f7-306e349b3dd4",
+     "title": "Black Panther: The Album (Music From and Inspired By)"
+    }
+   ]
+  },
+  "4b585938-f271-45e2-b19a-91c634b5e396": {
+   "name": "Kate Bush",
+   "add": [
+    {
+     "id": "f857c209-1a7d-45dd-97cc-62c30b91be01",
+     "title": "Director’s Cut"
+    }
+   ]
+  },
+  "859d0860-d480-4efd-970c-c05d5f1776b8": {
+   "name": "Beyoncé",
+   "remove": [
+    {
+     "id": "b98c86e2-6e79-477e-9c54-c5f0ce96472f",
+     "title": "The Lion King: The Gift"
+    }
+   ]
+  },
+  "070d193a-845c-479f-980e-bef15710653e": {
+   "name": "Prince",
+   "remove": [
+    {
+     "id": "bb0a7e73-e96f-316a-947a-785f25b72a85",
+     "title": "Girl 6"
+    },
+    {
+     "id": "50f37e68-37e4-3a04-b8fa-9bf4b918042e",
+     "title": "Symbolic Beginning"
+    },
+    {
+     "id": "cd8717af-97b3-497f-a0d7-17be4bdb16ec",
+     "title": "The Cookhouse Five"
+    }
+   ],
+   "add": [
+    {
+     "id": "82ac55ff-74fc-47cb-b581-b83b34f9f73c",
+     "title": "MPLSoUND"
+    }
+   ]
+  },
+  "0383dadf-2a4e-4d10-a46a-e9e041da8eb3": {
+   "name": "Queen",
+   "remove": [
+    {
+     "id": "dad96738-7212-4ce1-a9e1-c6b84c97ff1a",
+     "title": "Bohemian Rhapsody: The Original Soundtrack"
+    }
+   ]
+  },
+  "79239441-bfd5-4981-a70c-55c3f15c1287": {
+   "name": "Madonna",
+   "remove": [
+    {
+     "id": "ef3ddb39-4ac9-3339-b0ee-a86f8fc4be25",
+     "title": "Who’s That Girl: Original Motion Picture Soundtrack"
+    }
+   ]
+  },
+  "2f9ecbed-27be-40e6-abca-6de49d50299e": {
+   "name": "Aretha Franklin",
+   "remove": [
+    {
+     "id": "c0f1f899-5538-46dc-b6d7-d0d2148fab9a",
+     "title": "Never Grow Old"
+    }
+   ]
+  },
+  "561d854a-6a28-4aa7-8c99-323e6ce46c2a": {
+   "name": "Miles Davis",
+   "remove": [
+    {
+     "id": "2df9638f-3618-40b1-8928-d7f922f44ef5",
+     "title": "The New Sounds"
+    },
+    {
+     "id": "095878f4-58ac-43f4-93ae-92a1e6588d8d",
+     "title": "Modern Jazz Trumpets"
+    }
+   ]
+  },
+  "a3cb23fc-acd3-4ce0-8f36-1e5aa6a18432": {
+   "name": "U2",
+   "remove": [
+    {
+     "id": "fa236320-8ab3-3d4c-8c63-c4a35f76f4b2",
+     "title": "Rattle and Hum"
+    }
+   ]
+  },
+  "0c751690-c784-4a4f-b1e4-c1de27d47581": {
+   "name": "Animal Collective",
+   "remove": [
+    {
+     "id": "43775623-b23f-4259-a471-124ec195590d",
+     "title": "ODDSAC"
+    },
+    {
+     "id": "de86e034-bdd5-4cc3-8dc4-0f716c1deae3",
+     "title": "Tangerine Reef"
+    }
+   ]
+  },
+  "e520459c-dff4-491d-a6e4-c97be35e0044": {
+   "name": "Frank Ocean",
+   "remove": [
+    {
+     "id": "b69366e3-8145-405e-9220-c0a575f23474",
+     "title": "Endless"
+    }
+   ]
+  }
+ }
+}
